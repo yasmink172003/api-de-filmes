@@ -1,58 +1,87 @@
 const express = require('express');
-//“Ei computador, traga a ferramenta chamada Express.”
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
+const { v4: uuidv4 } = require('uuid');
 const app = express();
-//Aqui você cria o seu servidor.
+
+const SECRET = 'CH4V3-B3333333M-S3GUR4';
 
 app.use(express.json());
-//Isso ensina o servidor a entender mensagens em formato JSON.
 
 // "Banco de dados" em memória
 let filmes = [];
 let idAtual = 1;
-//Uma lista vazia chamada filmes
-//Um número para dar ID para cada filme
+let usuarios = [];
 
-// CREATE - Criar novo filme
-app.post('/filmes', (req, res) => {
+// Middleware - Verificando token no header
+
+const authMiddleware = (req, res, next) => {
+    try {
+        const token = req.headers.authorization?.split(' ')[1];
+        if (!token) return res.status(401).json({ mensagem: 'Não autorizado' });
+
+        const decoded = jwt.verify(token, SECRET);
+        req.user = decoded;
+        next();
+    } catch (error) {
+        console.log(error);
+        return res.status(401).json({ mensagem: 'Token inválido' });
+    }
+};
+
+// Autenticação - Registro e login de usuários
+
+app.post('/register', (req, res) => {
+    const { email, password } = req.body;
+    if(!email || !password) return res.status(400).json({ mensagem: 'Preencha todos os campos' });
+    if(usuarios.find(obj => obj.email === email)) return res.status(400).json({ mensagem: 'Email já registrado' });
+    const newUser = {
+        id: uuidv4(),
+        email: email,
+        password: bcrypt.hashSync(password)
+    }
+    usuarios.push(newUser);
+    return res.status(201).json({ mensagem: 'Usuário cadastrado com sucesso!' });   
+});
+
+app.post('/login', (req, res) => {
+        const { email, password } = req.body;
+        if(!email || !password) return res.status(400).json({ mensagem: 'Preencha todos os campos' });
+        const user = usuarios.find(obj => obj.email === email);
+        if(!user) return res.status(404).json({ mensagem: 'Usuário ou senha incorretos' });
+        if(!bcrypt.compareSync(password, user.password)) return res.status(404).json({ mensagem: 'Usuário ou senha incorretos' });
+        const token = jwt.sign(user, SECRET, { expiresIn: '1h' });
+        return res.status(200).json({ mensagem: 'Usuário logado com sucesso!', token });
+});
+
+// Endpoints para filmes
+app.post('/filmes', authMiddleware, (req, res) => {
     const { titulo, diretor, ano } = req.body;
-//Aqui você pega as informações que a pessoa enviou.
-
     const novoFilme = {
         id: idAtual++,
         titulo,
         diretor,
         ano
-    };//Você cria um novo filme, Dá um número único (id) e Guarda as informações
+    };
 
-    filmes.push(novoFilme);//Coloca o filme dentro da lista.
+    filmes.push(novoFilme);
     res.status(201).json(novoFilme);
-})//“Filme criado com sucesso!”O número 201 significa: Criado.
+})
 
-
-// READ - Listar todos
-app.get('/filmes', (req, res) => {
+app.get('/filmes', authMiddleware, (req, res) => {
     res.json(filmes);
-});//Quando alguém pede /filmes: Mostra todos os filmes da lista.
+});
 
-// READ - Buscar por ID
-app.get('/filmes/:id', (req, res) => {
-    //A pessoa pode pedir um número específico.
-
+app.get('/filmes/:id', authMiddleware, (req, res) => {
     const id = parseInt(req.params.id);
-    //Transforma o ID em número.
 
     const filme = filmes.find(f => f.id === id);
-//Procura na lista o filme com aquele número.
-    if (!filme) {
-        return res.status(404).json({ mensagem: "Filme não encontrado" });
-    }//404 significa: Não encontrado.
+    if (!filme) { return res.status(404).json({ mensagem: "Filme não encontrado" }); }
 
     res.json(filme);
-});//Mostra o filme.
+});
 
-// UPDATE - Atualizar filme
-app.put('/filmes/:id', (req, res) => {
-    //Se alguém quiser atualizar um filme.
+app.put('/filmes/:id', authMiddleware, (req, res) => {
 
     const id = parseInt(req.params.id);
     const { titulo, diretor, ano } = req.body;
@@ -66,15 +95,11 @@ app.put('/filmes/:id', (req, res) => {
     filme.titulo = titulo ?? filme.titulo;
     filme.diretor = diretor ?? filme.diretor;
     filme.ano = ano ?? filme.ano;
-    //Se a pessoa mandou um novo título, atualiza, Se não mandou, mantém o antigo
 
     res.json(filme);
 });
 
-// DELETE - Remover filme
-app.delete('/filmes/:id', (req, res) => {
-    //Se alguém quiser apagar um filme.
-
+app.delete('/filmes/:id', authMiddleware, (req, res) => {
     const id = parseInt(req.params.id);
 
     const index = filmes.findIndex(f => f.id === id);
@@ -84,13 +109,10 @@ app.delete('/filmes/:id', (req, res) => {
     }
 
     filmes.splice(index, 1);
-//Remove o filme da lista.
 
     res.json({ mensagem: "Filme deletado com sucesso" });
-});//Responde dizendo que apagou.
+});
 
-// Servidor
 app.listen(3000, () => {
     console.log("Servidor rodando na porta 3000");
-});//Isso liga o servidor na porta 3000.
-//É como dizer: “Locadora aberta na porta 3000!”
+});
