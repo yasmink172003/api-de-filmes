@@ -1,15 +1,15 @@
 /**
  * API Rest para realização de um CRUD, voltado para uma plataforma de filmes.
  * 
- * O objetivo é entregar, de forma rapida e eficiente, um catálogo de filmes e formas de controle para os titulos hospedados.
+ * O objetivo é entregar, de forma rápida e eficiente, um catálogo de filmes e formas de controle para os títulos hospedados.
  * 
  * Projeto original: @yasmink172003
  * Colab: @Codedbytes
  */
 
-// Fastify é destinado para APIs focadas em performace, baixa latencia de resposta, e escalabilidade.
-// Já vem com interpretador de JSON nativo, então podemos deixar o codigo um pouco mais "clean".
-// Deixei o fastify com logs em false, mas para desenvolvimento, deixar ele em true te da logs do que esta acontecendo, erros e alertas.
+// Fastify é destinado para APIs focadas em performance, baixa latência de resposta, e escalabilidade.
+// Já vem com interpretador de JSON nativo, então podemos deixar o código um pouco mais "clean".
+// Deixei o fastify com logs em false, mas para desenvolvimento, deixar ele em true te dá logs do que esta acontecendo, erros e alertas.
 const fastify = require('fastify')({ logger: false });
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
@@ -19,7 +19,7 @@ const jwt = require('jsonwebtoken');
 const jwtSecret = "S3NH@-S3CR3T@"
 fastify.register(require('@fastify/jwt'), { secret: jwtSecret });
 
-// Configurando o CORS para utilziar em produção.
+// Configurando o CORS para utilizar em produção.
 // O CORS é como um agente de segurança dentre duas plataformas, permitindo a comunicação entre si.
 fastify.register(require('@fastify/cors'), { 
   origin: (origin, cb) => {
@@ -42,7 +42,7 @@ fastify.register(require('@fastify/cors'), {
 
 // "Banco de dados" em memória.
 // Faz a criação de uma array fixa com um contador para IDs, simulando um PK em tabelas SQL.
-// Aqui não tem importancia ser CONST para um array, até porque, ela vai continuar sendo uma array sempre.
+// Aqui não tem importância ser CONST para um array, até porque, ela vai continuar sendo uma array sempre.
 const filmes = [];
 const users = [];
 let idAtual = 1;
@@ -50,11 +50,11 @@ let idUserAtual = 1;
 
 
 /**
- * Responsável por decorar o deodificador do JWT presente de forma oficial e simplificada no fastify.
+ * Responsável por decorar o decodificador do JWT presente de forma oficial e simplificada no fastify.
  */
 fastify.decorate("authenticate", async function(req, rep) {
     //Faz a validação do token de forma automática.
-    //Ele ja faz a leitura do 'Bearer' de forma automática também.
+    //Ele já faz a leitura do 'Bearer' de forma automática também.
     try {
         await req.jwtVerify();
     }
@@ -149,7 +149,7 @@ fastify.post('/oauth', async (req, rep) => {
  * Respostas: 201 Created! - 400 BAD REQUEST
  */
 fastify.post('/filmes', { preHandler: [fastify.authenticate] }, async (req, rep) => {
-    //Aqui você pega as informações que a pessoa enviou.
+    // Aqui você pega as informações que a pessoa enviou.
     const { titulo, diretor, ano } = req.body;
 
     //Verificando se realmente foi fornecido um body para a requisição
@@ -181,7 +181,7 @@ fastify.post('/filmes', { preHandler: [fastify.authenticate] }, async (req, rep)
  * Resposta: 200 OK!
  */
 fastify.get('/filmes', { preHandler: [fastify.authenticate] }, (req, rep) => { 
-    // Verificando se realmente existe um catalogo para mostrar.
+    // Verificando se realmente existe um catálogo para mostrar.
     if(filmes.length > 0) return rep.code(200).send(filmes); 
     else return rep.code(200).send({
         code: 200,
@@ -199,15 +199,15 @@ fastify.get('/filmes', { preHandler: [fastify.authenticate] }, (req, rep) => {
  */
 fastify.get('/filmes/:id', { preHandler: [fastify.authenticate] }, (req, rep) => {
     //A pessoa pode pedir um número específico como ID do filme.
-    //Aqui vamos sanitizar o que vem do usuário para garantir que ele não colque alguma string maliciosa.
-    //Seria util em caso de uso de banco de dados, mas vamos deixar a boa pratica aqui.
+    // Aqui vamos sanitizar o que vem do usuário para garantir que ele não coloque alguma string maliciosa.
+    // Seria útil em caso de uso de banco de dados, mas vamos deixar a boa prática aqui.
     const id = parseInt(req.params.id);
 
-    //Verificando se realmente tem algum ID na requisição ou se é um numero de ID válido.
+    //Verificando se realmente tem algum ID na requisição ou se é um número de ID válido.
     if(!req.params.id || isNaN(id)) {
         return rep.code(400).send({
             error: 400,
-            message: "O ID forncedio pelo usuário não era um número ou não foi passado corretamente para a requisição."
+            message: "O ID fornecido pelo usuário não era um número ou não foi passado corretamente para a requisição."
         });
     }
     
@@ -223,7 +223,7 @@ fastify.get('/filmes/:id', { preHandler: [fastify.authenticate] }, (req, rep) =>
 
 
 /**
- * Realiza a atualização de um filme em especifico, fornecendo o ID dele no catálogo.
+ * Realiza a atualização de um filme em específico, fornecendo o ID dele no catálogo.
  * Endpoint: Filmes/:id
  * Method: PUT
  * Respostas: 200 OK! - 400 BAD REQUEST
@@ -233,11 +233,11 @@ fastify.put('/filmes/:id', { preHandler: [fastify.authenticate] }, (req, rep) =>
     const id = parseInt(req.params.id);
     const { titulo, diretor, ano } = req.body;
 
-    //Verificando se realmente tem algum ID na requisição ou se é um numero de ID válido.
+    //Verificando se realmente tem algum ID na requisição ou se é um número de ID válido.
     if(!req.params.id || isNaN(id)) {
         return rep.code(400).send({
             error: 400,
-            message: "O ID forncedio pelo usuário não era um número ou não foi passado corretamente para a requisição."
+            message: "O ID fornecido pelo usuário não era um número ou não foi passado corretamente para a requisição."
         });
     }
 
@@ -267,7 +267,7 @@ fastify.put('/filmes/:id', { preHandler: [fastify.authenticate] }, (req, rep) =>
 
 // DELETE - Remover filme
 /**
- * Repsonsável por deletar um filme do catálogo de filmes.
+ * Responsável por deletar um filme do catálogo de filmes.
  * Endpoint: Filmes/:id
  * Method: DELETE
  * Respostas: 200 OK! 400 BAD REQUEST
@@ -276,11 +276,11 @@ fastify.delete('/filmes/:id', { preHandler: [fastify.authenticate] }, (req, rep)
     //Aqui também vamos sanitizar o que o usuário manda. 
     const id = parseInt(req.params.id);
 
-    //Verificando se realmente tem algum ID na requisição ou se é um numero de ID válido.
+    //Verificando se realmente tem algum ID na requisição ou se é um número de ID válido.
     if(!req.params.id || isNaN(id)) {
         return rep.code(400).send({
             error: 400,
-            message: "O ID forncedio pelo usuário não era um número ou não foi passado corretamente para a requisição."
+            message: "O ID fornecido pelo usuário não era um número ou não foi passado corretamente para a requisição."
         });
     }
 
@@ -302,7 +302,7 @@ fastify.delete('/filmes/:id', { preHandler: [fastify.authenticate] }, (req, rep)
 
 // Servidor
 /**
- * Responsável por inicializar o servidor. 
+ * Responsável por inicializar o servidor.
  * É como dizer: “Locadora aberta na porta 3000!”
  */
 const start = async () => {
