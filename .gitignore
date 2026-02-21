@@ -1,0 +1,8 @@
+#Responsável por tirar a pasta de dependencias ao subir pro git.
+/node_modules
+
+#Retirando variaveis de ambiente e outras coisas possivelmente sensíveis, se existir
+.env
+/build
+/dir
+#...
