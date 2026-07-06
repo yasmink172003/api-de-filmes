@@ -1,7 +1,7 @@
 
 # 🎬 API de Filmes
 
-Uma API REST simples para gerenciar filmes, desenvolvida com **Node.js** e **Express**.
+Uma API REST para gerenciar filmes, desenvolvida com **Node.js** e **Fastify**.
 
 Essa API permite:
 
@@ -10,6 +10,11 @@ Essa API permite:
 * Buscar filme por ID
 * Atualizar filme
 * Deletar filme
+* Adicionado JWT de 1H de duração
+* Validações de entrada para requsições que precisam de parametros vindos do usuário
+* CORS para comunicação entre dominios.
+
+Todas as requisições precisam do token gerado na endpoint 'oauth' para funcionar, com exceção das endpoints 'oauth' e 'register', trazendo mais segurança para a API.
 
 ---
 
@@ -26,13 +31,18 @@ Essa API permite:
 Clone o repositório:
 
 ```bash
-git clone https://github.com/seu-usuario/api-filmes.git
+git clone https://github.com/yasmink172003/api-de-filmes.git
+```
+
+Ou se tiver algum token para clonar em HTTPS:
+```bash
+git clone https://<token>@github.com/yasmink172003/api-de-filmes.git
 ```
 
 Entre na pasta do projeto:
 
 ```bash
-cd api-filmes
+cd api-de-filmes
 ```
 
 Instale as dependências:
@@ -50,22 +60,75 @@ No terminal, execute:
 ```bash
 node server.js
 ```
-
-Se tudo estiver certo, aparecerá:
-
+Se tudo estiver certo, a API estará disponível em:
 ```
-Servidor rodando na porta 3000
-```
-
-A API estará disponível em:
-
-```
-http://localhost:3000
+http://127.0.0.1:3000
 ```
 
 ---
 
 # 📌 Rotas da API
+
+## 🔹 Criar usuário
+
+**POST** `/register`
+
+Exemplo de Body (JSON):
+
+```json
+{
+  "username": "yasmin",
+  "password": "123456789",
+}
+```
+
+Resposta de sucesso:
+
+```json
+{
+    "id": 1,
+    "username": "yasmin",
+    "password": "$2b$12$5fHAXM..."
+}
+```
+
+Status
+* 201 Created
+* 400 Bad Request 
+
+---
+
+## 🔹 OAuth do usuário
+
+**POST** `/oauth`
+
+Exemplo de Body (JSON):
+
+```json
+{
+  "username": "yasmin",
+  "password": "123456789",
+}
+```
+
+Resposta de sucesso:
+
+```json
+{
+    "username": "yasmin",
+    "token": "eyJhbGciOiJIUzI...",
+    "tokenIssuedAt": 1771685542,
+    "tokenDuration": 1771689142,
+    "tokenIssuedTimestamp": "21/02/2026, 11:52:22",
+    "tokenDurationTimestamp": "21/02/2026, 12:52:22"
+}
+```
+
+Status
+* 200 OK!
+* 400 Bad Request 
+
+---
 
 ## 🔹 Criar filme
 
@@ -92,7 +155,10 @@ Resposta de sucesso:
 }
 ```
 
-Status: `201 Created`
+Status
+* 201 Created
+* 400 Bad Request 
+* 401 / 403 Unauthorized / Forbidden
 
 ---
 
@@ -113,7 +179,10 @@ Resposta:
 ]
 ```
 
-Status: `200 OK`
+Status
+* 200 OK!
+* 400 Bad Request 
+* 401 / 403 Unauthorized / Forbidden
 
 ---
 
@@ -127,10 +196,10 @@ Exemplo:
 GET /filmes/1
 ```
 
-Status:
-
-* `200 OK` (se encontrar)
-* `404 Not Found` (se não existir)
+Status
+* 200 OK!
+* 400 Bad Request 
+* 401 / 403 Unauthorized / Forbidden
 
 ---
 
@@ -146,10 +215,10 @@ Exemplo:
 }
 ```
 
-Status:
-
-* `200 OK`
-* `404 Not Found`
+Status
+* 200 OK!
+* 400 Bad Request 
+* 401 / 403 Unauthorized / Forbidden
 
 ---
 
@@ -166,15 +235,16 @@ DELETE /filmes/1
 Resposta:
 
 ```json
-{
-  "mensagem": "Filme deletado com sucesso"
+{ 
+  "code": 200,
+  "message": "Filme deletado com sucesso."
 }
 ```
 
-Status:
-
-* `200 OK`
-* `404 Not Found`
+Status
+* 200 OK!
+* 400 Bad Request 
+* 401 / 403 Unauthorized / Forbidden
 
 ---
 

@@ -11,6 +11,11 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "express": "^5.2.1"
+    "@fastify/cors": "^11.2.0",
+    "@fastify/jwt": "^10.0.0",
+    "bcrypt": "^6.0.0",
+    "express": "^5.2.1",
+    "fastify": "^5.7.4",
+    "jsonwebtoken": "^9.0.3"
   }
 }
